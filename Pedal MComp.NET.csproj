@@ -9,6 +9,7 @@
     <NoWarn>MSB3277</NoWarn>
     <AssemblyName>Pedal MComp.NET</AssemblyName>
     <RootNamespace>PedalMComp</RootNamespace>
+    <Version>1.4.0</Version>
     <Nullable>disable</Nullable>
   </PropertyGroup>
 
@@ -17,13 +18,18 @@
       <HintPath>C:\Program Files\ReBuzz\BuzzGUI.Interfaces.dll</HintPath>
       <Private>false</Private>
     </Reference>
+    <!-- MenuItemVM / SimpleCommand, for the About entry -->
+    <Reference Include="BuzzGUI.Common">
+      <HintPath>C:\Program Files\ReBuzz\BuzzGUI.Common.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
   </ItemGroup>
 
   <ItemGroup>
     <!-- ItemGroup form is essential here per Build §3.5: the filename
          contains a space, and a literal string in SourceFiles gets
          mis-parsed in some MSBuild paths, silently dropping the Copy. -->
-    <PresetBundle Include="Pedal MComp_Presets.prs.xml" />
+    <PresetBundle Include="Pedal MComp.prs.xml" />
   </ItemGroup>
 
   <Target Name="DeployToReBuzz" AfterTargets="Build">

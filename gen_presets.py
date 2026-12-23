@@ -1,8 +1,8 @@
-# gen_presets.py — Pedal MComp v1.0 preset bank generator.
+# gen_presets.py — Pedal MComp preset bank generator.
 #
-# Emits Pedal MComp_Presets.prs.xml in the format documented in Build §3.
+# Emits Pedal MComp.prs.xml in the format documented in Build §3.
 # Run with:    python3 gen_presets.py
-# Output:      ./Pedal MComp_Presets.prs.xml (UTF-8 with BOM)
+# Output:      ./Pedal MComp.prs.xml (UTF-8 with BOM)
 #
 # Kept in source for reproducibility but NOT deployed to the gear folder
 # (per Build §3.4 — generator scripts live alongside source but the gear
@@ -55,6 +55,9 @@ PARAM_INDEX = {
     "H Bypass":     29,
     "Output Gain":  30,
     "Dry-Wet":      31,
+    "Lookahead":    32,
+    "Phase Linear": 33,
+    "Spectrum View": 34,
 }
 
 # Mirrors the DefValue= entries in PedalMComp.cs / gen_param_labels.py PARAMS.
@@ -71,10 +74,13 @@ DEFAULTS = {
     "H Threshold":    18,   "H Ratio":   31, "H Attack":   57, "H Release":   57, "H Makeup":   0, "H Bypass":   0,
     "Output Gain":    24,   # 0 dB
     "Dry-Wet":       100,   # fully wet
+    "Lookahead":       0,   # Off
+    "Phase Linear":    0,   # Off
+    "Spectrum View":   0,   # Off
 }
 
 assert set(PARAM_INDEX) == set(DEFAULTS), "PARAM_INDEX and DEFAULTS must match"
-assert len(PARAM_INDEX) == 32, "Pedal MComp v1 has exactly 32 globals"
+assert len(PARAM_INDEX) == 35, "Pedal MComp has exactly 35 globals"
 
 
 # ── Index-mapping helpers ───────────────────────────────────────────────
@@ -377,7 +383,7 @@ def xml_escape(s):
 
 if __name__ == "__main__":
     xml = emit_xml(PRESETS)
-    out_path = Path(__file__).parent / "Pedal MComp_Presets.prs.xml"
+    out_path = Path(__file__).parent / "Pedal MComp.prs.xml"
     # UTF-8 with BOM per Build §3.1
     with open(out_path, "w", encoding="utf-8-sig") as f:
         f.write(xml)

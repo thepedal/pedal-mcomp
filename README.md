@@ -1,4 +1,4 @@
-# Pedal MComp v1.3
+# Pedal MComp v1.4
 
 A 4-band stereo soft-knee compressor for ReBuzz, with Linkwitz-Riley 24 dB/oct
 crossovers in a balanced binary-tree topology. Each band has independent
@@ -6,6 +6,22 @@ threshold / ratio / attack / release / makeup / bypass; knee width, detection
 mode (peak/RMS), output gain, dry-wet mix, and a per-band Listen selector are
 global. Every parameter slider shows its real-world value (dB / ms / Hz /
 ratio / %) rather than a raw integer.
+
+**New in v1.4**:
+
+- **No more ticks from the level detector.** The fast level-to-dB conversion
+  jumped by 1.76 dB just below every power of two, so gain reduction stepped
+  each time a band crossed -6, -12, -18 dBFS and so on. It is now continuous.
+  Existing settings give slightly different gain reduction (see below).
+- **Presets load by themselves.** The bank is now named `Pedal MComp.prs.xml`,
+  the name ReBuzz looks for, and sets all 35 parameters.
+- **The display no longer freezes** after switching parameter-window tabs.
+- About window, GPL-3.0 licence.
+
+*Upgrading:* delete the old `Pedal MComp_Presets.prs.xml` from `Gear\Effects`.
+Up to v1.3 the detector read up to 1.76 dB low near those levels, so gain reduction
+can come out up to about 1.7 dB higher at high ratios. Check thresholds in songs
+where that matters.
 
 **New in v1.1**: custom GUI embedded in the parameter window — per-band input
 and gain-reduction meters, transfer-curve display with operating-point dot,
@@ -180,7 +196,7 @@ thread and read from the UI thread — no locks, no allocations per frame
 
 ## Preset bank
 
-20 factory presets ship in `Pedal MComp_Presets.prs.xml`, accessible via the
+20 factory presets ship in `Pedal MComp.prs.xml`, accessible via the
 machine's right-click menu in the rack. Categories follow the `Category -
 Description` convention (per Pedal invFFT §23.1), which clusters them
 alphabetically in the menu:
@@ -212,7 +228,7 @@ close ReBuzz before rebuilding if the files are locked.
 If you edit the preset bank, regenerate before rebuilding:
 
 ```bash
-python3 gen_presets.py    # → Pedal MComp_Presets.prs.xml
+python3 gen_presets.py    # → Pedal MComp.prs.xml
 dotnet build              # → deploys both files
 ```
 
@@ -230,7 +246,8 @@ dotnet build              # → deploys both files
 | `FastMath.cs`                   | LinToDb/DbToLin from PedalComp §5                 |
 | `gen_param_labels.py`           | Generator for inlined ValueDescriptions arrays    |
 | `gen_presets.py`                | Generator for the preset bundle XML               |
-| `Pedal MComp_Presets.prs.xml`   | Generated preset bank (20 presets, v1.0)          |
+| `Pedal MComp.prs.xml`   | Generated preset bank (20 presets)          |
+| `LICENSE`                       | GNU GPL v3.0                                       |
 | `README.md`                     | This file                                          |
 
 Both `gen_*.py` scripts live in source for reproducibility but are NOT
@@ -245,3 +262,9 @@ Pedal Comp v1, copied rather than referenced — each managed machine in this
 project is its own deployable unit and shares no runtime assemblies. The
 `FastMath` helpers are likewise duplicated from PedalComp §5. Future v1.x
 improvements to either side propagate only to that machine, not the other.
+
+## Licence
+
+GNU General Public License v3.0, with an additional permission to combine the
+machine with the ReBuzz and Jeskola Buzz hosts and their interface libraries.
+See `LICENSE` and the header of `PedalMComp.cs`.

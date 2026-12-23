@@ -1,4 +1,21 @@
-// PedalMComp.cs — Pedal MComp v1.0.
+// Pedal MComp - 4-band stereo compressor for ReBuzz.
+//
+// Copyright (C) 2026 thepedal
+//
+// This program is free software: you can redistribute it and/or modify it
+// under the terms of the GNU General Public License as published by the Free
+// Software Foundation, version 3. See the LICENSE file for the full text.
+//
+// Additional permission under GNU GPL version 3 section 7:
+//
+// As a special exception, the copyright holders of this program give you
+// permission to combine this program with the ReBuzz and Jeskola Buzz host
+// applications and their interface libraries (including, without limitation,
+// BuzzGUI.Interfaces, BuzzGUI.Common, and Buzz.MachineInterface), and to
+// convey the resulting combined work. This permission applies regardless of
+// the licence terms (or absence thereof) under which those host components
+// are made available. You must still comply with the GNU GPL version 3 in
+// all respects for all of the program's own code.
 //
 // 4-band stereo soft-knee compressor with Linkwitz-Riley 24 dB/oct crossovers
 // in a balanced binary-tree topology (all four bands share the same group
@@ -22,17 +39,21 @@
 // PARAMS table in that script and paste the regenerated block into the
 // "Parameter declarations" section below.
 //
-// 32 globals total (declaration order frozen per Build §3.3):
+// 35 globals total (declaration order frozen per Build §3.3):
 //   1   Listen        2-4 Xover L-LM / LM-HM / HM-H
 //   5   Knee          6  Detection
 //   7-12  L  band:  Threshold / Ratio / Attack / Release / Makeup / Bypass
 //   13-18 LM band:  same six
 //   19-24 HM band:  same six
 //   25-30 H  band:  same six
-//   31  Output Gain  32  Dry/Wet
+//   31  Output Gain  32  Dry/Wet  33  Lookahead  34  Phase Linear
+//   35  Spectrum View
 
 using System;
+using System.Collections.Generic;
+using System.Windows;
 using Buzz.MachineInterface;
+using BuzzGUI.Common;
 using BuzzGUI.Interfaces;
 
 namespace PedalMComp
@@ -40,10 +61,36 @@ namespace PedalMComp
     [MachineDecl(
         Name      = "Pedal MComp",
         ShortName = "MComp",
-        Author    = "WD",
+        Author    = "thepedal",
         MaxTracks = 1)]
     public class PedalMCompMachine : IBuzzMachine
     {
+        internal const string Version = "1.4.0";
+
+        // Right-click menu
+        public IEnumerable<IMenuItem> Commands
+        {
+            get
+            {
+                yield return new MenuItemVM()
+                {
+                    Text = "About...",
+                    Command = new SimpleCommand()
+                    {
+                        CanExecuteDelegate = p => true,
+                        ExecuteDelegate = p => MessageBox.Show(
+                            "Pedal MComp   v" + Version + "\n\n" +
+                            "4-band stereo soft-knee compressor with Linkwitz-Riley\n" +
+                            "crossovers, lookahead, metering and spectrum view.\n\n" +
+                            "Author: thepedal\n" +
+                            "github.com/thepedal/pedal-mcomp\n" +
+                            "GNU General Public License v3.0",
+                            "About Pedal MComp")
+                    }
+                };
+            }
+        }
+
         // ─────────────────────────────────────────────────────────────────
         //  Constants
         // ─────────────────────────────────────────────────────────────────

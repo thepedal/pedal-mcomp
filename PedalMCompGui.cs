@@ -1,4 +1,4 @@
-// PedalMCompGui.cs — Pedal MComp v1.1 GUI.
+// PedalMCompGui.cs — Pedal MComp GUI.
 //
 // Custom WPF GUI embedded in the parameter window. 4 columns side-by-side
 // (one per band), each showing:
@@ -172,8 +172,19 @@ namespace PedalMComp
             // ceiling is the timer rate.
             _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(33) };
             _timer.Tick += (_, __) => InvalidateVisual();
-            _timer.Start();
-            Unloaded += (_, __) => _timer.Stop();
+            // The timer follows Loaded / Unloaded / visibility. ReBuzz unloads
+            // this object and loads the same one again (tab switches, window
+            // re-hosting), so starting it once here froze the display after
+            // the first unload (up to v1.3). Core §26.3.
+            Loaded           += (_, __) => StartTimer();
+            Unloaded         += (_, __) => _timer.Stop();
+            IsVisibleChanged += (_, e) => { if ((bool)e.NewValue) StartTimer(); else _timer.Stop(); };
+        }
+
+        private void StartTimer()
+        {
+            InvalidateVisual();                 // repaint now, don't wait a tick
+            if (!_timer.IsEnabled) _timer.Start();
         }
 
         // Explicit measure — FrameworkElement's default MeasureOverride
